@@ -1,0 +1,77 @@
+{
+  "llm_backend": "cloud",
+  "llm_model": "deepseek-v4-pro",
+  "local_llm": {
+    "model_path": "tools/localModels/llm/qwen2.5-1.5b-instruct",
+    "device": "auto",
+    "dtype": "float16",
+    "max_new_tokens": 512
+  },
+  "temperature": 0,
+  "max_rounds": 6,
+  "audio": {
+    "sample_rate": 16000,
+    "mono": true,
+    "window_sec": 3.0,
+    "hop_sec": 1.5,
+    "min_segment_sec": 1.0
+  },
+  "vad": {
+    "backend": "silero",
+    "model_path": "tools/localModels/speech/models/silero_vad/silero_vad.jit",
+    "threshold": 0.5
+  },
+  "speaker_search": {
+    "backend": "speechbrain_ecapa",
+    "model_id": "speechbrain/spkrec-ecapa-voxceleb",
+    "model_path": "tools/localModels/speech/models/ecapa_voxceleb",
+    "threshold": 0.45,
+    "merge_gap_sec": 0.8,
+    "max_results": 100
+  },
+  "asr": {
+    "backend": "faster_whisper",
+    "model_id": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+    "model_path": "tools/localModels/speech/models/whisper_large_v3_turbo",
+    "device": "cuda",
+    "compute_type": "float16",
+    "language": "en",
+    "beam_size": 5
+  },
+  "emotion": {
+    "backend": "speechbrain_iemocap_cremad_adapter",
+    "model_id": "IEMOCAP wav2vec2 encoder + CREMA-D adapted linear head",
+    "model_path": "tools/localModels/speech/models/emotion_iemocap",
+    "adapter_path": "results/emotion_adaptation_20261012/development_adapter.npz",
+    "device": "cpu",
+    "allow_lightweight_mode": false
+  },
+  "tts": {
+    "backend": "windows_sapi",
+    "voice": null,
+    "rate": 0,
+    "volume": 100
+  },
+  "neural_tts": {
+    "backend": "reserved",
+    "model_id": null,
+    "model_path": null,
+    "enabled": false
+  },
+  "diarization": {
+    "backend": "reserved",
+    "model_id": null,
+    "model_path": null,
+    "enabled": false
+  },
+  "report": {
+    "default_format": "markdown",
+    "output_dir": "results/reports"
+  },
+  "overlap_detection": {
+    "backend": "multi_track_vad",
+    "min_active_speakers": 2,
+    "min_overlap_sec": 0.3,
+    "merge_gap_sec": 0.2
+  }
+}

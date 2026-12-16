@@ -1,0 +1,82 @@
+{
+  "description": "ICME 2027 strong GPU runtime configuration (RTX 5070 CUDA float16 + conditional review + multi-item report).",
+  "llm_model": "deepseek-chat",
+  "temperature": 0,
+  "max_rounds": 6,
+  "max_llm_calls": 6,
+  "audio": {
+    "sample_rate": 16000,
+    "mono": true,
+    "window_sec": 3.0,
+    "hop_sec": 1.5,
+    "min_segment_sec": 1.0
+  },
+  "vad": {
+    "backend": "silero",
+    "model_path": "tools/localModels/speech/models/silero_vad/silero_vad.jit",
+    "threshold": 0.5
+  },
+  "asr": {
+    "backend": "faster_whisper",
+    "model_id": "large-v3-turbo",
+    "model_path": "tools/localModels/speech/models/whisper_large_v3_turbo",
+    "device": "cuda",
+    "compute_type": "float16",
+    "language": "en",
+    "beam_size": 5
+  },
+  "emotion": {
+    "backend": "emotion2vec_plus_large",
+    "model_id": "iic/emotion2vec_plus_large",
+    "model_path": "tools/localModels/speech/models/emotion2vec_plus_large",
+    "device": "cuda",
+    "allow_lightweight_mode": false
+  },
+  "speaker_search": {
+    "backend": "campp_voxceleb",
+    "model_id": "CAM++ VoxCeleb2, 512-dimensional embedding",
+    "model_path": "tools/localModels/speech/models/campplus_voxceleb",
+    "device": "cuda",
+    "threshold": 0.1344,
+    "merge_gap_sec": 0.8,
+    "max_results": 100
+  },
+  "overlap_detection": {
+    "backend": "pyannote_segmentation_3_0",
+    "model_id": "pyannote/segmentation-3.0",
+    "model_path": "tools/localModels/speech/models/pyannote_segmentation_3_0",
+    "device": "cuda",
+    "batch_size": 32,
+    "threshold": 0.5,
+    "min_active_speakers": 2,
+    "min_overlap_sec": 0.3,
+    "merge_gap_sec": 0.2
+  },
+  "diarization": {
+    "backend": "vad_embedding_cluster",
+    "enabled": true,
+    "window_sec": 1.5,
+    "hop_sec": 0.75,
+    "min_segment_sec": 0.5,
+    "cluster_threshold": 0.35,
+    "merge_gap_sec": 0.4
+  },
+  "tts": {
+    "backend": "windows_sapi",
+    "voice": null,
+    "rate": 0,
+    "volume": 100
+  },
+  "report": {
+    "default_format": "json",
+    "output_dir": "results/reports"
+  },
+  "agent_features": {
+    "structured_evidence": true,
+    "result_reuse": true,
+    "answer_review": "conditional",
+    "multi_item_report": true,
+    "common_report_schema": true,
+    "provenance_prompt": false
+  }
+}
