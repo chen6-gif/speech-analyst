@@ -1671,7 +1671,7 @@ def diarizeSpeakers(audio_path: str, num_speakers: int = None, config: dict = No
     with tempfile.TemporaryDirectory() as tmp_dir:
         for idx, (ws, we) in enumerate(windows):
             clip_path = Path(tmp_dir) / f"win_{idx}.wav"
-            save_audio_segment(str(path), str(clip_path), start=ws, end=we, sample_rate=sample_rate)
+            save_audio_segment(str(path), str(clip_path), start=ws, end=we)
             try:
                 emb = embedder.extract_embedding(str(clip_path))
             except ValueError:
