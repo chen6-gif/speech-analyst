@@ -6,11 +6,12 @@ def getSystemPrompt(tool_meta, config):
     features = config.pop('agent_features', {})
     structured = features.get('structured_evidence', True)
     reuse = features.get('result_reuse', True)
+    id_report_assembly = features.get('id_report_assembly', structured)
     provenance_prompt = features.get('provenance_prompt', False)
     report_rule = (
         'For reports, collect evidence and pass evidence_ids to generateSpeechReport. '
         'Never pass handwritten analysis_result. Select the correct recording and interval. '
-        if structured else
+        if id_report_assembly else
         'For reports, collect tool outputs in ordinary conversation history and copy the actual '
         'outputs into analysis_result for generateSpeechReport. Do not use evidence_ids. '
         'Select the correct recording and interval. '
@@ -21,7 +22,7 @@ def getSystemPrompt(tool_meta, config):
         'Result reuse is disabled. Run fresh analysis for each newly requested analysis and report. '
         'The runtime also re-executes selected analysis evidence before export. '
     ))
-    if provenance_prompt and not structured:
+    if provenance_prompt and not id_report_assembly:
         report_rule += 'Every exported report must explicitly include the source recording and analyzed time interval for each result. '
     report_rule += 'Never submit null placeholders. Check report output before claiming export success. Retry failed tools only after correcting inputs.'
     return f"""

@@ -48,6 +48,7 @@ class SpeechAgent:
         self.features = self.config.get('agent_features', {})
         self.structured = self.features.get('structured_evidence', True)
         self.reuse = self.features.get('result_reuse', True)
+        self.id_report_assembly = self.features.get('id_report_assembly', self.structured)
         self.answer_review = self.features.get('answer_review', True)
         self.multi_item_report = self.features.get('multi_item_report', False)
 
@@ -61,7 +62,11 @@ class SpeechAgent:
                     params['properties'].pop('analysis_result', None)
                 params['properties']['evidence_ids'] = {
                     'type': 'array', 'items': {'type': 'string'},
-                    'description': 'IDs of real analysis results to export, one per analysis type. Never rewrite results.'}
+                    'description': (
+                        'IDs of real analysis results to export. Multiple IDs of the same analysis type are supported for side-by-side comparison. Never rewrite results.'
+                        if self.multi_item_report else
+                        'IDs of real analysis results to export, one per analysis type. Never rewrite results.'
+                    )}
                 params['required'] = [] if self.features.get('common_report_schema', False) else ['evidence_ids']
                 if self.features.get('common_report_schema', False):
                     function['description'] = 'Export collected analysis outputs as JSON or Markdown. Use evidence_ids with structured evidence, otherwise copy actual tool outputs into analysis_result.'
@@ -177,7 +182,8 @@ class SpeechAgent:
                 refresh = args.pop('refresh', False) if function_name in READ_TOOLS else False
                 structured = getattr(self, 'structured', True)
                 reuse = getattr(self, 'reuse', True)
-                if function_name == 'generateSpeechReport' and structured:
+                id_report_assembly = getattr(self, 'id_report_assembly', structured)
+                if function_name == 'generateSpeechReport' and id_report_assembly:
                     if 'analysis_result' in args:
                         raise ValueError('Use evidence_ids to export actual tool results; handwritten analysis_result is not accepted by the Agent.')
                     selected = args.pop('evidence_ids', None)
